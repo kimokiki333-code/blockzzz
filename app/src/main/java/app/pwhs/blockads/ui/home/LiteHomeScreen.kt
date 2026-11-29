@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,7 +34,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.event.UiEventEffect
 import app.pwhs.blockads.ui.theme.DarkBackground
+import org.koin.androidx.compose.koinViewModel
 
 // Lite home: only the Browser, Firewall and Settings entry points.
 @Composable
@@ -42,7 +45,15 @@ fun LiteHomeScreen(
     onOpenFirewall: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
+    UiEventEffect(viewModel.events)
+
+    // The full home screen used to seed and load the default filter lists on start.
+    LaunchedEffect(Unit) {
+        viewModel.preloadFilter()
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
