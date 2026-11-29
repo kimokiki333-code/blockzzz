@@ -79,7 +79,7 @@ class AppearancePreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     val themeMode: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_THEME_MODE] ?: THEME_SYSTEM
+        prefs[KEY_THEME_MODE] ?: THEME_DARK
     }
 
     val appLanguage: Flow<String> = dataStore.data.map { prefs ->

@@ -17,7 +17,7 @@ class AppearanceViewModel(
 ) : AndroidViewModel(application) {
 
     val themeMode: StateFlow<String> = appPrefs.themeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.THEME_SYSTEM)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.THEME_DARK)
 
     val appLanguage: StateFlow<String> = appPrefs.appLanguage
         .stateIn(

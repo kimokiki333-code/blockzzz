@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
             }
 
             val appPrefs: AppPreferences = getKoin().get()
-            val themeMode by appPrefs.themeMode.collectAsState(initial = AppPreferences.THEME_SYSTEM)
+            val themeMode by appPrefs.themeMode.collectAsState(initial = AppPreferences.THEME_DARK)
             val accentColor by appPrefs.accentColor.collectAsState(initial = AppPreferences.ACCENT_GREEN)
 
             val isDark = when (themeMode) {
