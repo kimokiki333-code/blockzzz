@@ -1,0 +1,55 @@
+name: Build BlockAds Lite APK
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17 & 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: |
+            21
+            17
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: chmod +x gradlew
+
+      # First try with the prebuilt Go tunnel published by upstream BlockAds.
+      - name: Build APK (prebuilt tunnel)
+        id: prebuilt
+        continue-on-error: true
+        run: ./gradlew :app:assembleFdroidDebug --stacktrace
+
+      # Fallback: compile the Go tunnel from source if the prebuilt one is unavailable.
+      - name: Set up Go
+        if: steps.prebuilt.outcome == 'failure'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache-dependency-path: tunnel/go.sum
+
+      - name: Build APK (tunnel from source)
+        if: steps.prebuilt.outcome == 'failure'
+        run: |
+          go install github.com/sagernet/gomobile/cmd/gomobile@v0.1.12
+          export PATH="$HOME/go/bin:$PATH"
+          gomobile init
+          ./gradlew -Ptunnel.source=local :app:assembleFdroidDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlockAds-Lite-apk
+          path: app/build/outputs/apk/fdroid/debug/*.apk
+          if-no-files-found: error
